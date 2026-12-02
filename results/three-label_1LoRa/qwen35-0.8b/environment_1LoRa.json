@@ -1,0 +1,10 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "cuda": "12.8",
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.4.0",
+    "peft": "0.19.1",
+    "accelerate": "1.12.0"
+  }
+}

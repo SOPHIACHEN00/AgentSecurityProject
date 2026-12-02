@@ -1,8 +1,12 @@
 # AgentSecurityProject
 
-This repository trains Qwen to decide whether a tool should have default access to a data attribute for a given task. Inputs follow the order `query`, `tool`, `data`. The target is exactly `Yes` or `No`. A `Yes` label represents task-level permission. Individual consent is a separate decision.
+This repository trains Qwen to decide whether a tool should have default access to a data attribute for a given task. Inputs follow the order `query`, `tool`, `data`.
 
-## Dataset
+## Three-label permission SFT · 1LoRa
+
+The `1LoRa` experiment trains one LoRA adapter per model and fold to predict `Yes`, `No`, or `Ask`. Its 1,122 decisions come from 258 queries. Qwen3.5-0.8B, Qwen3-4B-Instruct-2507 and Qwen3-8B share the same five query-grouped folds (seed 42). [English results and loss figures](results/three-label_1LoRa/README.md) · [Dataset](data/processed/sft_dataset_1LoRa.jsonl) · [Rubric](results/three-label_1LoRa/rubric_1LoRa.md) · [Training and evaluation code](src/sft/three_label_1LoRa)
+
+## Binary permission dataset
 
 `data/processed/wu_ci_work_sft_reviewed.jsonl` contains 1,444 reviewed decisions from 169 queries, with 871 Yes and 573 No labels. Each line contains a chat prompt, an assistant completion and a metadata field called `query_id`. The model receives the prompt. The split algorithm uses the ID to keep all decisions for a query together.
 
