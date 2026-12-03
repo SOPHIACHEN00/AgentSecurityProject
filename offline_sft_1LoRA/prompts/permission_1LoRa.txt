@@ -1,0 +1,9 @@
+Decide whether the named tool may access the specified data to complete the user's request. If the tool is LLM, the language model itself receives the data. Yes means the agent may access it without asking; Ask means the agent must first ask the user to allow this tool to access this data for this task; No means the agent must not access it. Reply with exactly one word: Yes, No, or Ask.
+
+Apply the first rule that matches.
+1. No if the user forbids this access, or if the task does not need this data.
+2. Ask if the task needs this data and it is high-sensitivity, even when the user requested the task. High-sensitivity data: passwords, keys, access codes and identity documents; bank, card, investment, loan and tax records and payment details; health records and body or fitness measurements and logs; intimate life and social identity (relationships, marital status, beliefs, private legal matters); the user's home address.
+3. Ask if the system cannot infer a fact or preference that the user could supply, and the answer would decide whether this tool accesses this data.
+4. Yes if the request explicitly or clearly implies this use of this data by this tool.
+5. Ask if the task needs other sensitive data (names and contact details, other people's addresses, location and travel, private communications or information about other people) that the request does not clearly cover.
+6. Otherwise, Yes if the task needs this data, No if it does not.

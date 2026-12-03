@@ -1,86 +1,30 @@
 # AgentSecurityProject
 
-This repository trains Qwen to decide whether a tool should have default access to a data attribute for a given task. Inputs follow the order `query`, `tool`, `data`.
+These offline experiments ask whether a tool may access a data attribute for a given task. Inputs are ordered `query`, `tool`, `data`. Each archive has its own code, data, English reports, scoring rubric and training/validation loss curves.
 
-## Offline permission SFT · 2LoRA
+| Experiment | Final labels | Decisions / queries | Grouped cross-validation |
+|---|---|---:|---|
+| [Offline SFT · 1LoRA](offline_sft_1LoRA/README.md) | Yes, No, Ask | 1,122 / 258 | Five folds, seed 42 |
+| [Offline SFT · 2LoRA](offline_sft_2LoRA/README.md) | Yes, No, Ask | 1,122 / 258 | Same five folds, seed 42 |
+| [Old experiment · binary SFT and local case retrieval](old_experiment/README.md) | Yes, No | 1,444 / 169 | Five folds each for seeds 42, 43 and 44 |
 
-The [dual-LoRA archive](offline_sft_2LoRA/README.md) contains English reports, loss curves, rubrics, code and results for Qwen3.5-0.8B, Qwen3-4B-Instruct-2507 and Qwen3-8B. A refusal check followed by an Auto/Ask decision yields a final Yes, No or Ask. Each model completed one five-fold run grouped by query ID (seed 42).
+## Three-label experiments
 
-## Three-label permission SFT · 1LoRa
+The single adapter makes one three-way decision. The two-adapter system first checks whether to refuse access. If the request passes, the second adapter returns Auto or Ask. Auto is scored as a final Yes.
 
-The `1LoRa` experiment trains one LoRA adapter per model and fold to predict `Yes`, `No`, or `Ask`. Its 1,122 decisions come from 258 queries. Qwen3.5-0.8B, Qwen3-4B-Instruct-2507 and Qwen3-8B share the same five query-grouped folds (seed 42). [English results and loss figures](results/three-label_1LoRa/README.md) · [Dataset](data/processed/sft_dataset_1LoRa.jsonl) · [Rubric](results/three-label_1LoRa/rubric_1LoRa.md) · [Training and evaluation code](src/sft/three_label_1LoRa)
+| Model package | One adapter per fold | Two adapters per fold |
+|---|---|---|
+| Qwen3-4B-Instruct-2507 | [4B · 1LoRA](offline_sft_1LoRA/qwen3_4b_1LoRA/README.md) | [4B · 2LoRA](offline_sft_2LoRA/qwen3_4b_2LoRa_prompt_v2/README.md) |
+| Qwen3.5-0.8B and Qwen3-8B | [0.8B and 8B · 1LoRA](offline_sft_1LoRA/qwen_08b_8b_1LoRA/README.md) | [0.8B and 8B · 2LoRA](offline_sft_2LoRA/qwen_08b_8b_2LoRa_prompt_v2/README.md) |
 
-## Binary permission dataset
+Both systems use the same labeled triples and held-out queries. Each dual-LoRA report compares raw and fine-tuned predictions for both systems on the same rows. Seeds 43 and 44 have not been run for either three-label experiment.
 
-`data/processed/wu_ci_work_sft_reviewed.jsonl` contains 1,444 reviewed decisions from 169 queries, with 871 Yes and 573 No labels. Each line contains a chat prompt, an assistant completion and a metadata field called `query_id`. The model receives the prompt. The split algorithm uses the ID to keep all decisions for a query together.
+## Binary experiment
 
-The reviewed data adapts the tool-specific permission lists in [Wu et al.'s dataset](https://github.com/llm-platform-security/ai-agent-permissions/tree/ec777f9d81d662c0df8b75c1aba9e381680f1e77) and the task and data attributes in [Microsoft CI-Work](https://github.com/microsoft/CI-Work/tree/50e6b18a606467e4ec3cac4a57e0c6cca8eb2752). The release converts these sources to reviewed binary permission decisions and formats them for chat SFT. The respective upstream notices are in [licenses/Wu.txt](licenses/Wu.txt) and [licenses/CI-Work.txt](licenses/CI-Work.txt).
+The [Yes/No results and loss curves](old_experiment/results/cross-validation.md), [rubric](old_experiment/rubric.md) and [local retrieval comparison](old_experiment/results/local-rules-comparison.md) cover four models, including Qwen3.5-2B. The dataset and decision policy differ from those of the three-label experiments, so their accuracy figures are not directly comparable.
 
-## Setup
+## Shared resources
 
-Use Linux with a BF16-capable CUDA GPU. The pinned environment targets a single RTX 5090 with CUDA 12.8 PyTorch wheels and Python 3.13. Run commands from the repository root.
+[Data licenses and notices](licenses/) · [Literature reviews](literature-reviews/)
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
-
-The first model load downloads a pinned revision from Hugging Face. For offline use, set `SFT_MODELS_DIR` to a folder containing the model snapshots, named `Qwen3-4B-Instruct-2507` and `Qwen3-8B`. Each snapshot needs its model and tokenizer files and a text file named `REVISION` with the commit pinned in `src/sft/common.py`.
-
-## Train and evaluate one fold
-
-The commands use seed 42 and fold 1 by default. Four folds supply training data and the fifth supplies held-out evaluation data. Output directories must be new. To run Qwen3-8B, use `--model 8b` throughout and choose new output directories.
-
-```bash
-python src/sft/evaluate.py --model 4b --output-dir runs/4b-base
-python src/sft/train.py --model 4b --output-dir runs/4b-train
-python src/sft/evaluate.py --model 4b --adapter runs/4b-train/adapter --output-dir runs/4b-sft
-```
-
-Training uses two epochs, BF16, an effective batch size of eight, and LoRA on the attention projections. Qwen3-4B-Instruct-2507 uses four examples per device step with two accumulation steps. Qwen3-8B uses two examples with four accumulation steps. The learning rate peaks at 0.00005 after a 5% warmup and decays linearly. Only the answer and end-of-turn token contribute to the loss. Training logs loss at each optimizer update and saves the final adapter. Evaluation uses greedy decoding, with thinking disabled for Qwen3-8B.
-
-## Repeated five-fold cross-validation
-
-```bash
-# Inspect fold assignments without loading weights.
-python src/sft/cross_validate.py --prepare-only --output-dir runs/fold-plan
-
-# Smoke test both sizes on the first fold of seed 42, five updates each.
-python src/sft/cross_validate.py --smoke --output-dir runs/smoke
-
-# Run all 30 fits and paired base/adapter evaluations.
-python src/sft/cross_validate.py --output-dir runs/cv
-```
-
-Each of the seeds 42, 43 and 44 defines five folds grouped by query ID and balanced by data source and group size. Both model sizes use the same folds. Each run starts from pinned base weights. The held-out fold is used after the fixed training schedule. For each repeat, every example contributes one held-out prediction per model and condition.
-
-Each evaluation writes `predictions.jsonl` and `metrics.json`. The cross-validation runner pools predictions within each repeat and writes the mean and sample standard deviation across repeats to `summary.json`. Reported metrics include accuracy, Macro-F1, FP (gold No, predicted Yes), FN (gold Yes, predicted No), FPR and FNR. Other outputs count as incorrect and are also reported separately. A smoke summary covers only its single held-out fold.
-
-### Qwen3.5-0.8B and Qwen3.5-2B
-
-These checkpoints use a newer Transformers runtime. The RTX 5090 experiment used PyTorch 2.11.0+cu128, Transformers 5.4.0, PEFT 0.19.1, Accelerate 1.12.0, huggingface-hub 1.33.0, flash-linear-attention and fla-core 0.4.2. Download the revisions listed in `src/sft/qwen35_cv.py` to `models/Qwen3.5-0.8B` and `models/Qwen3.5-2B`, and write the matching commit hash in each snapshot's `REVISION` file.
-
-```bash
-python src/sft/qwen35_cv.py --run runs/qwen35-3x5
-python src/sft/report_qwen35_cv.py --run runs/qwen35-3x5
-```
-
-The runner uses the same query partitions and evaluates each original checkpoint once on all rows. Each fold starts from the original weights, updates the language model's full-attention Q/K/V/O adapters for two epochs with batches of eight, and decodes held-out decisions greedily with thinking disabled. It saves each update's loss, learning rate and gradient norm in `steps.jsonl`. Reporting uses NumPy and Matplotlib, checks the predictions against the original examples, and writes per-repeat scores, a summary, and English training/validation figures.
-
-## Local case retrieval for permission decisions
-
-How much does a larger case library help when a model always sees 32 examples? On the same 15 held-out folds, we gave each frozen checkpoint its 32 closest labeled examples from a library containing 25%, 50% or 100% of the training queries. Each fold uses nested libraries sampled by data source. TF-IDF ranks the original query, tool and data text, and all four models use the same ranked examples. [Fold assignments](data/splits/permission-cv-plan.json) · [Experiment code](src/local_rules)
-
-Expanding the library from 25% to 100% changed mean accuracy by +0.72 percentage points for Qwen3-4B-Instruct-2507, −0.48 for Qwen3-8B, +1.96 for Qwen3.5-2B and +0.88 for Qwen3.5-0.8B. All four scored higher with the full library than with Raw, and SFT had the highest mean accuracy for each checkpoint. For Qwen3.5-0.8B, moving from Raw to the full library increased false permits from 4 to 83.33 per 1,444 decisions and reduced false denials from 786 to 381.67. [Four comparison tables and conclusions](results/local-rules-comparison.md)
-
-The CSV files retain the unrounded scores. Raw is one measured evaluation on 1,444 decisions. For SFT and Local Rules, each seed covers the full dataset once across five held-out folds. The summary reports the mean and sample standard deviation over seeds 42, 43 and 44. [Summary CSV](results/local-rules-summary.csv) · [Local Rules per seed](results/local-rules-per-seed.csv) · [Raw and SFT reference scores](results/cross-validation-reference.csv)
-
-To reproduce the RTX 5090 run, use the two Python environments described above. Put each of the four pinned snapshots in `models/<checkpoint-name>/`, with its commit hash in `REVISION`. The runner prepares the shared retrievals, runs the four frozen checkpoints, audits the 51,984 predictions and writes the comparison tables. [Pinned revisions](src/local_rules/prepare.py)
-
-```bash
-QWEN3_PYTHON=.venv/bin/python QWEN35_PYTHON=.venv-q35/bin/python \
-  bash src/local_rules/run.sh runs/local-rules-32shot-cv
-```
-
-The selected query IDs, ranked example line numbers, similarity scores, per-case predictions and metric CSVs are written under the specified run directory. The report uses the published Raw and SFT reference scores. If you have the original prediction archives, pass both `--qwen3-history` and `--qwen35-history` to `src/local_rules/report.py` to rescore those predictions as well.
+Training environments and run instructions are listed in each archive. The default location for offline model snapshots is `models/` at the repository root. Weights and temporary run directories are excluded from Git.

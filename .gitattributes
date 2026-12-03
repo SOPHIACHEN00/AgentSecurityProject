@@ -3,5 +3,5 @@
 *.jsonl -text
 *.sh text eol=lf
 *.csv text eol=lf
-data/splits/permission-cv-plan.json -text
-data/splits/query_folds_seed42_1LoRa.json -text
+old_experiment/data/splits/permission-cv-plan.json -text
+offline_sft_1LoRA/data/query_folds_seed42_1LoRa.json -text

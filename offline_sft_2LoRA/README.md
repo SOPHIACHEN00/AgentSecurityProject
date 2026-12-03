@@ -34,7 +34,7 @@ The single- and dual-LoRA systems use different prompts and training targets. Th
 
 ## Training and evaluation
 
-The [reviewed data](../results/three-label_1LoRa/README.md#dataset-and-provenance) cover 258 queries from Wu, Triples and agentCI. The input order is `query`, `tool`, `data`. Query ID and source are metadata. Each package contains the same source data, frozen fold assignment and two derived training files.
+The [reviewed data](../offline_sft_1LoRA/README.md#dataset-and-provenance) cover 258 queries from Wu, Triples and agentCI. The input order is `query`, `tool`, `data`. Query ID and source are metadata. Each package contains the same source data, frozen fold assignment and two derived training files.
 
 | Gold label | Decisions | Stage 1 target | Stage 2 target |
 |---|---:|---|---|
