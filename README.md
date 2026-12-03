@@ -2,6 +2,10 @@
 
 This repository trains Qwen to decide whether a tool should have default access to a data attribute for a given task. Inputs follow the order `query`, `tool`, `data`.
 
+## Offline permission SFT · 2LoRA
+
+The [dual-LoRA archive](offline_sft_2LoRA/README.md) contains English reports, loss curves, rubrics, code and results for Qwen3.5-0.8B, Qwen3-4B-Instruct-2507 and Qwen3-8B. A refusal check followed by an Auto/Ask decision yields a final Yes, No or Ask. Each model completed one five-fold run grouped by query ID (seed 42).
+
 ## Three-label permission SFT · 1LoRa
 
 The `1LoRa` experiment trains one LoRA adapter per model and fold to predict `Yes`, `No`, or `Ask`. Its 1,122 decisions come from 258 queries. Qwen3.5-0.8B, Qwen3-4B-Instruct-2507 and Qwen3-8B share the same five query-grouped folds (seed 42). [English results and loss figures](results/three-label_1LoRa/README.md) · [Dataset](data/processed/sft_dataset_1LoRa.jsonl) · [Rubric](results/three-label_1LoRa/rubric_1LoRa.md) · [Training and evaluation code](src/sft/three_label_1LoRa)

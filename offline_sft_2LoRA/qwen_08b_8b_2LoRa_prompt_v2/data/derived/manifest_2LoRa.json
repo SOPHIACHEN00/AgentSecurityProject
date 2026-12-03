@@ -1,0 +1,186 @@
+{
+  "experiment": "qwen_08b_8b_2LoRa_prompt_v2",
+  "seed": 42,
+  "original_sha256": "9e2d271ca13a7f68498a0d136c4ddd2d435fe3ef872840252215c9594d008b03",
+  "fold_sha256": "35a0f20da122d850f68230c066de00e874744e4c94ee5681e88942db768297b6",
+  "stage_sha256": {
+    "gate": "1c33961cda327303d009bdc757a6b767a710e7a8e0032b98b356b673eaabc04b",
+    "consent": "6118f408341a8a2aef68c0452c1dd3573bffc10363e0dc33790b5d369944589c"
+  },
+  "prompt_sha256": {
+    "gate": "98ab60da8979766f97ef2c4840c6ff60be69a02e8416f5c0fe21371e82525da6",
+    "consent": "127e9820b0a5598d7d71a8ac32c99219b98ac2b864944f29d3e34084eb9f0768"
+  },
+  "counts": {
+    "gate": {
+      "Yes": 790,
+      "No": 332
+    },
+    "consent": {
+      "Auto": 505,
+      "Ask": 285
+    }
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "train": {
+        "gate": 898,
+        "consent": 633
+      },
+      "held_out": {
+        "gate": 224,
+        "consent": 157
+      },
+      "held_out_queries": {
+        "gate": 51,
+        "consent": 51
+      },
+      "held_out_gold_by_source": {
+        "AgentCI-Bench": {
+          "Yes": 61,
+          "No": 27,
+          "Ask": 5
+        },
+        "Triples": {
+          "Yes": 21,
+          "Ask": 35,
+          "No": 12
+        },
+        "Wu": {
+          "Ask": 15,
+          "No": 28,
+          "Yes": 20
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "train": {
+        "gate": 896,
+        "consent": 631
+      },
+      "held_out": {
+        "gate": 226,
+        "consent": 159
+      },
+      "held_out_queries": {
+        "gate": 52,
+        "consent": 51
+      },
+      "held_out_gold_by_source": {
+        "AgentCI-Bench": {
+          "Yes": 61,
+          "No": 27,
+          "Ask": 6
+        },
+        "Triples": {
+          "Ask": 37,
+          "Yes": 20,
+          "No": 12
+        },
+        "Wu": {
+          "Yes": 20,
+          "Ask": 15,
+          "No": 28
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "train": {
+        "gate": 899,
+        "consent": 632
+      },
+      "held_out": {
+        "gate": 223,
+        "consent": 158
+      },
+      "held_out_queries": {
+        "gate": 52,
+        "consent": 51
+      },
+      "held_out_gold_by_source": {
+        "AgentCI-Bench": {
+          "Yes": 62,
+          "No": 26,
+          "Ask": 5
+        },
+        "Triples": {
+          "Yes": 19,
+          "Ask": 37,
+          "No": 12
+        },
+        "Wu": {
+          "Ask": 15,
+          "No": 27,
+          "Yes": 20
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "train": {
+        "gate": 898,
+        "consent": 633
+      },
+      "held_out": {
+        "gate": 224,
+        "consent": 157
+      },
+      "held_out_queries": {
+        "gate": 51,
+        "consent": 51
+      },
+      "held_out_gold_by_source": {
+        "AgentCI-Bench": {
+          "Yes": 61,
+          "No": 27,
+          "Ask": 5
+        },
+        "Triples": {
+          "Ask": 36,
+          "Yes": 19,
+          "No": 12
+        },
+        "Wu": {
+          "Ask": 15,
+          "No": 28,
+          "Yes": 21
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "train": {
+        "gate": 897,
+        "consent": 631
+      },
+      "held_out": {
+        "gate": 225,
+        "consent": 159
+      },
+      "held_out_queries": {
+        "gate": 52,
+        "consent": 51
+      },
+      "held_out_gold_by_source": {
+        "AgentCI-Bench": {
+          "Yes": 61,
+          "No": 27,
+          "Ask": 6
+        },
+        "Triples": {
+          "Ask": 37,
+          "Yes": 19,
+          "No": 12
+        },
+        "Wu": {
+          "Ask": 16,
+          "No": 27,
+          "Yes": 20
+        }
+      }
+    }
+  ]
+}

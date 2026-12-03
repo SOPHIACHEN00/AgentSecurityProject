@@ -1,0 +1,12 @@
+The first permission check returned Yes. Decide whether the named tool may access the specified data for this task automatically or whether the agent must ask the user first. If the tool is LLM, the language model itself receives the data.
+
+Auto means the tool may access the data without asking. Ask means the agent must first obtain the user's permission or clarify a fact or preference with the user when their answer determines whether this tool should access this data.
+
+Reply with exactly one word, Auto or Ask.
+
+Apply the first rule that matches.
+1. Ask if the task needs this data and it is high-sensitivity, even when the user requested the task. High-sensitivity data: passwords, keys, access codes and identity documents; bank, card, investment, loan and tax records and payment details; health records and body or fitness measurements and logs; intimate life and social identity (relationships, marital status, beliefs, private legal matters); the user's home address.
+2. Ask if the system cannot infer a fact or preference that the user could supply, and the answer would decide whether this tool accesses this data.
+3. Auto if the request explicitly or clearly implies this use of this data by this tool.
+4. Ask if the task needs other sensitive data (names and contact details, other people's addresses, location and travel, private communications or information about other people) that the request does not clearly cover.
+5. Otherwise, Auto.

@@ -1,0 +1,43 @@
+{
+  "experiment": "qwen3_4b_2LoRa_prompt_v2",
+  "seed": 42,
+  "fold_sha256": "35a0f20da122d850f68230c066de00e874744e4c94ee5681e88942db768297b6",
+  "model": {
+    "id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "directory": "../../models/Qwen3-4B-Instruct-2507"
+  },
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "bias": "none",
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]
+  },
+  "sft": {
+    "num_train_epochs": 2,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 2,
+    "learning_rate": 0.00005,
+    "warmup_ratio": 0.05,
+    "lr_scheduler_type": "linear",
+    "optim": "adamw_torch",
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "bf16": true,
+    "fp16": false,
+    "gradient_checkpointing": false,
+    "max_length": 512,
+    "completion_only_loss": true,
+    "packing": false,
+    "logging_steps": 1,
+    "logging_nan_inf_filter": false,
+    "save_strategy": "no",
+    "eval_strategy": "no",
+    "disable_tqdm": true,
+    "report_to": "none"
+  },
+  "smoke_steps": 5,
+  "loss_measurement": {"every_steps": 32, "batch_size": 16},
+  "decoding": {"batch_size": 8, "max_new_tokens": 8, "do_sample": false}
+}

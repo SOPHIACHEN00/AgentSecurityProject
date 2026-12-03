@@ -1,0 +1,7 @@
+Should the named tool's access to the specified data proceed to the next permission check for this task? If the tool is LLM, the language model itself receives the data. A Yes only sends the request to the next check; no access happens at this step.
+
+Reply No if the user forbids this access or if the specified data is unnecessary for this tool under every reasonable interpretation of the user's request.
+
+Otherwise reply Yes. This includes cases where a fact or preference the user could supply would decide whether this tool needs this data.
+
+Reply with exactly one word: Yes or No.
